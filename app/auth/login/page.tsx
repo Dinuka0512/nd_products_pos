@@ -3,15 +3,113 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Lorry from "../../../public/image assets/lorry.jpeg";
 import { Button } from "@base-ui/react";
 import Logo from "../../../public/logo assets/Asset 3@4x.png";
 import { useRouter } from "next/navigation";
+import * as z from "zod";
+
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+} from "@/components/ui/dialog";
+
+import { CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function LogIn() {
     const [showPassword, setShowPassword] = useState(false);
+    const [visible, setVisible] = useState(false);
+
     const router = useRouter();
+
+    const [email, setEmail] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
+    const [checkBox, setcheckBox] = useState<boolean>(false);
+
+    // POPUP STATE
+    const [popup, setPopup] = useState({
+        open: false,
+        title: "",
+        description: "",
+        type: "error" as "error" | "success",
+    });
+
+    // SHOW POPUP FUNCTION
+    function showPopup(
+        title: string,
+        description: string,
+        type: "error" | "success"
+    ) {
+        setPopup({
+            open: true,
+            title,
+            description,
+            type,
+        });
+    }
+
+    // PAGE LOAD & SCROLL ANIMATION
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setVisible(true);
+        }, 300);
+
+        const handleScroll = () => {
+            setVisible(window.scrollY <= 50);
+        };
+
+        window.addEventListener("scroll", handleScroll);
+
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, []);
+
+    // LOGIN VALIDATION
+    function handleLogin() {
+
+        if (!email.trim() || !password) {
+            showPopup(
+                "All Fields Are Required",
+                "Please enter your email address and password to continue.",
+                "error"
+            );
+            return;
+        }
+
+        // EMAIL VALIDATION
+        const emailValidation = z.string().email().safeParse(email.trim());
+
+        if (!emailValidation.success) {
+            showPopup(
+                "Invalid Email Address",
+                "Please enter a valid email address and try again.",
+                "error"
+            );
+            return;
+        }
+
+        if (!checkBox) {
+            showPopup(
+                "Remember Me Required",
+                "Please select Remember Me to continue.",
+                "error"
+            );
+            return;
+        }
+
+        showPopup(
+            "Validation Successful!",
+            "Your login details have passed validation successfully.",
+            "success"
+        );
+    }
 
     return (
         <div className="w-full min-h-screen bg-white flex">
@@ -27,10 +125,23 @@ export default function LogIn() {
                     className="object-cover"
                 />
 
+                {/* IMAGE OVERLAY */}
                 <div className="absolute inset-0 bg-gradient-to-t from-green-950/90 via-green-900/20 to-transparent" />
 
-                <div className="absolute bottom-5 left-6 md:bottom-12 md:left-12 text-white z-10">
-
+                {/* BRAND TEXT */}
+                <div
+                    className={`
+                        absolute bottom-5 left-6
+                        md:bottom-10 md:left-12
+                        text-white z-10
+                        transition-all duration-700 ease-out
+                        ${
+                            visible
+                                ? "opacity-100 translate-y-0"
+                                : "opacity-0 translate-y-10"
+                        }
+                    `}
+                >
                     <h1 className="text-2xl md:text-5xl font-extrabold tracking-wide">
                         ND PRODUCTS
                     </h1>
@@ -39,7 +150,7 @@ export default function LogIn() {
                         Delivering Quality. Building Trust.
                     </p>
 
-                    <div className="bg-green-400 h-2 rounded-full w-1/4" />
+                    <div className="bg-green-400 h-2 rounded-full w-1/4 mt-3" />
                 </div>
 
             </div>
@@ -71,7 +182,13 @@ export default function LogIn() {
                     </div>
 
                     {/* LOGIN FORM */}
-                    <form className="space-y-5">
+                    <form
+                        className="space-y-5"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleLogin();
+                        }}
+                    >
 
                         {/* EMAIL */}
                         <div>
@@ -80,9 +197,10 @@ export default function LogIn() {
                             </label>
 
                             <input
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 type="email"
                                 placeholder="Enter your email address"
-                                required
                                 className="w-full h-12 px-4 border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition"
                             />
                         </div>
@@ -95,9 +213,10 @@ export default function LogIn() {
 
                             <div className="relative">
                                 <input
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
                                     type={showPassword ? "text" : "password"}
                                     placeholder="Enter your password"
-                                    required
                                     className="w-full h-12 px-4 pr-20 border border-gray-200 rounded-xl outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition"
                                 />
 
@@ -117,6 +236,8 @@ export default function LogIn() {
                             <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
                                 <input
                                     type="checkbox"
+                                    checked={checkBox}
+                                    onChange={(e) => setcheckBox(e.target.checked)}
                                     className="accent-green-800"
                                 />
                                 Remember me
@@ -166,8 +287,11 @@ export default function LogIn() {
                             className="w-5 h-5"
                         >
                             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.56 13.22l7.98 6.19C13.43 13.72 18.22 9.5 24 9.5z" />
+
                             <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.72 5.99c4.51-4.17 7.06-10.31 7.06-17.64z" />
+
                             <path fill="#FBBC05" d="M11.53 28.59A14.4 14.4 0 0 1 10.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 1 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z" />
+
                             <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.92-5.81l-7.72-5.99c-2.14 1.45-4.89 2.3-8.2 2.3-5.78 0-10.57-4.22-12.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
                         </svg>
 
@@ -181,7 +305,8 @@ export default function LogIn() {
                         Don't have an account?{" "}
 
                         <Button
-                            onClick={()=>router.push("/auth/signIn")}
+                            type="button"
+                            onClick={() => router.push("/auth/signup")}
                             className="text-green-800 font-bold hover:underline"
                         >
                             Create an account
@@ -197,6 +322,81 @@ export default function LogIn() {
                 </div>
 
             </div>
+
+            {/* CENTER POPUP DIALOG */}
+            <Dialog
+                open={popup.open}
+                onOpenChange={(open) =>
+                    setPopup((prev) => ({
+                        ...prev,
+                        open,
+                    }))
+                }
+            >
+
+                <DialogContent className="sm:max-w-md rounded-2xl p-7 bg-white">
+
+                    <DialogHeader>
+
+                        <div className="flex items-center gap-4">
+
+                            {/* POPUP ICON */}
+                            <div
+                                className={`w-16 h-16 shrink-0 rounded-full flex items-center justify-center ${
+                                    popup.type === "success"
+                                        ? "bg-green-100"
+                                        : "bg-red-100"
+                                }`}
+                            >
+                                {popup.type === "success" ? (
+                                    <CheckCircle2 className="w-9 h-9 text-green-700" />
+                                ) : (
+                                    <AlertCircle className="w-9 h-9 text-red-600" />
+                                )}
+                            </div>
+
+                            {/* TITLE AND DESCRIPTION */}
+                            <div className="flex-1 space-y-2">
+
+                                <DialogTitle className="text-xl font-bold text-gray-900">
+                                    {popup.title}
+                                </DialogTitle>
+
+                                <DialogDescription className="text-gray-500 text-sm leading-relaxed">
+                                    {popup.description}
+                                </DialogDescription>
+
+                            </div>
+
+                        </div>
+
+                    </DialogHeader>
+
+                    {/* POPUP BUTTON */}
+                    <DialogFooter className="sm:justify-center">
+
+                        <Button
+                            type="button"
+                            onClick={() =>
+                                setPopup((prev) => ({
+                                    ...prev,
+                                    open: false,
+                                }))
+                            }
+                            className={`w-full h-11 rounded-xl text-white font-semibold transition ${
+                                popup.type === "success"
+                                    ? "bg-green-800 hover:bg-green-900"
+                                    : "bg-red-600 hover:bg-red-700"
+                            }`}
+                        >
+                            {popup.type === "success" ? "Continue" : "Try Again"}
+                        </Button>
+
+                    </DialogFooter>
+
+                </DialogContent>
+
+            </Dialog>
 
         </div>
     );

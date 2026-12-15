@@ -1,11 +1,11 @@
 import SplashScreen from "@/components/SplashScreen";
-import SignUp from "./auth/signIn/page";
+import LogIn from "./auth/login/page";
 
 export default function Home() {
   return (
     <>
       <SplashScreen/>
-      <SignUp/>
+      <LogIn/>
     </>
   );
 }

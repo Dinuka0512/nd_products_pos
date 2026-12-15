@@ -18,7 +18,7 @@ const alertVariants = cva(
   }
 )
 
-function Alert({
+function  Alert({
   className,
   variant,
   ...props
