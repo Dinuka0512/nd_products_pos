@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { googleSignIn, login, loginWithGmail } from "@/services/auth.service";
+import { login, loginWithGmail } from "@/services/auth.service";
 
 export default function LogIn() {
     const [showPassword, setShowPassword] = useState(false);
