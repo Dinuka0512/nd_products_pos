@@ -2,7 +2,9 @@
 import {
     createUserWithEmailAndPassword,
     GoogleAuthProvider,
+    signInWithEmailAndPassword,
     signInWithPopup,
+    signOut,
 } from "firebase/auth";
 
 import {
@@ -42,7 +44,7 @@ export const register = async (user: UserType) => {
     return firebaseUser;
 };
 
-export const googleSignIn = async () =>{
+export const googleSignUp = async () =>{
     const provider = new GoogleAuthProvider();
     const userCredential = await signInWithPopup(auth, provider);
     const firebaseUser = userCredential.user;
@@ -61,4 +63,33 @@ export const googleSignIn = async () =>{
     )
 
     return firebaseUser;
+}
+
+export const login = async (email:string, password:string) => { 
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    return userCredential.user;
+}
+
+export const loginWithGmail = async () => {
+    const provider = new GoogleAuthProvider();
+    const userCredential = await signInWithPopup(auth, provider);
+    const firebaseUser = userCredential.user;
+    await setDoc(
+        doc(db, "users", firebaseUser.uid),
+        {
+            uid:firebaseUser.uid,
+            fullName:firebaseUser.displayName??"",
+            email:firebaseUser.email??"",
+            phone:firebaseUser.phoneNumber??"",
+            photoURL:firebaseUser.photoURL??"",
+            createAt:serverTimestamp()
+        },
+        {merge:true}
+    );
+
+    return firebaseUser;
+}
+
+export const logOut = async () => {
+    await signOut(auth);
 }

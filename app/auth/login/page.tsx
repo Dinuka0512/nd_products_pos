@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { CheckCircle2, AlertCircle } from "lucide-react";
+import { googleSignIn, login, loginWithGmail } from "@/services/auth.service";
 
 export default function LogIn() {
     const [showPassword, setShowPassword] = useState(false);
@@ -72,7 +73,7 @@ export default function LogIn() {
     }, []);
 
     // LOGIN VALIDATION
-    function handleLogin() {
+    async function handleLogin() {
 
         if (!email.trim() || !password) {
             showPopup(
@@ -104,11 +105,38 @@ export default function LogIn() {
             return;
         }
 
-        showPopup(
-            "Validation Successful!",
-            "Your login details have passed validation successfully.",
-            "success"
-        );
+        try{
+            const result = await login(email,password);
+
+            showPopup(
+                "Validation Successful!",
+                "Your login details have passed validation successfully.",
+                "success"
+            );
+        }catch(e){
+            showPopup(
+                "Login Failed!",
+                "Invalid email or password. Please try again.",
+                "error"
+            );
+        }
+    }
+
+    async function handleGoogleLogin(){
+        try{
+            const result = await loginWithGmail();
+            showPopup(
+                "Validation Successful!",
+                "Your login details have passed validation successfully.",
+                "success"
+            );
+        }catch(e){
+            showPopup(
+                "ERROR",
+                "Something went Wrong",
+                "error"
+            );
+        }
     }
 
     return (
@@ -278,6 +306,7 @@ export default function LogIn() {
                     {/* GOOGLE LOGIN */}
                     <Button
                         type="button"
+                        onClick={handleGoogleLogin}
                         className="w-full h-12 border border-gray-200 rounded-xl flex items-center justify-center gap-3 hover:bg-gray-50 transition duration-200 font-semibold text-gray-700"
                     >
 

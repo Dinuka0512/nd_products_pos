@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { googleSignIn, register } from "@/services/auth.service";
+import { googleSignUp, register } from "@/services/auth.service";
 import { UserType } from "@/types/userType";
 import z from "zod";
 import { FirebaseError } from "firebase/app";
@@ -192,7 +192,7 @@ export default function SignUp() {
 
     async function handleGoogleSignUp(){
         try{
-            const result = await googleSignIn();
+            const result = await googleSignUp();
 
             showPopup(
                 "Registration Successful",
