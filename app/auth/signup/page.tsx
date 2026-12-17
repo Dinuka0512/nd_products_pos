@@ -19,6 +19,10 @@ import {
 } from "@/components/ui/dialog";
 
 import { CheckCircle2, AlertCircle } from "lucide-react";
+import { googleSignIn, register } from "@/services/auth.service";
+import { UserType } from "@/types/userType";
+import z from "zod";
+import { FirebaseError } from "firebase/app";
 
 export default function SignUp() {
     const [showPassword, setShowPassword] = useState(false);
@@ -72,7 +76,7 @@ export default function SignUp() {
     }, []);
 
     // SIGNUP VALIDATION
-    function handleSignUp() {
+    async function handleSignUp() {
         if (
             !fullname.trim() ||
             !email.trim() ||
@@ -88,6 +92,15 @@ export default function SignUp() {
             return;
         }
 
+        if(!z.string().regex(/^0[7][0-9]{8}$/).safeParse(phone).success){
+            showPopup(
+                "Invalid Mobile Number",
+                "Please enter a valid Sri Lankan mobile number.",
+                "error"
+            );
+            return;
+        }
+
         if (conPassword !== password) {
             showPopup(
                 "Password Mismatch!",
@@ -97,10 +110,10 @@ export default function SignUp() {
             return;
         }
 
-        if (password.length < 4) {
+        if (password.length < 6) {
             showPopup(
                 "Weak Password",
-                "Your password must contain at least 4 characters.",
+                "Your password must contain at least 6 characters.",
                 "error"
             );
             return;
@@ -115,11 +128,85 @@ export default function SignUp() {
             return;
         }
 
-        showPopup(
-            "Registration Successful!",
-            "All your details have been validated successfully. You are ready to continue.",
-            "success"
-        );
+        const user:UserType = {
+            email : email,
+            password : password,
+            fullName : fullname,
+            phone : phone 
+        }
+
+        try{
+            const userRegister = await register(user);
+            showPopup(
+                "Registration Successful",
+                "Your account has been created successfully.",
+                "success"
+            );
+
+        }catch(e:unknown){
+            if(e instanceof FirebaseError){
+                switch(e.code){
+                    case "auth/email-already-in-use":
+                        showPopup(
+                            "Email Already Exists",
+                            "This email is already registerd.",
+                            'error'
+                        );
+
+                        break;
+                    
+                    case "auth/invalid-email":
+                        showPopup(
+                            "Invalid Email",
+                            "Please enter a valid email address.",
+                            "error"
+                        );
+
+                        break;
+
+                    case "auth/week-password":
+                        showPopup(
+                            "Week Password",
+                            "Please use a srong password.",
+                            "error"
+                        );
+
+                        break;
+
+                    default:
+                        showPopup(
+                            "Registration Failed",
+                            e.message,
+                            "error"
+                        );
+                }
+            }else{
+                showPopup(
+                    "ERROR",
+                    "Something went Wrong",
+                    "error"
+                );
+            }
+        }
+    }
+
+    async function handleGoogleSignUp(){
+        try{
+            const result = await googleSignIn();
+
+            showPopup(
+                "Registration Successful",
+                "Your account has been created successfully.",
+                "success"
+            );
+
+        }catch(error){
+            showPopup(
+                "ERROR",
+                "Something went Wrong",
+                "error"
+            );
+        }
     }
 
     return (
@@ -338,6 +425,7 @@ export default function SignUp() {
                     <Button
                         type="button"
                         className="w-full h-12 border border-gray-200 rounded-xl flex items-center justify-center gap-3 hover:bg-gray-50 transition duration-200 font-semibold text-gray-700"
+                        onClick={handleGoogleSignUp}
                     >
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
