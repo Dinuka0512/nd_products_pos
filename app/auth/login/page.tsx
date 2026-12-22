@@ -96,15 +96,6 @@ export default function LogIn() {
             return;
         }
 
-        if (!checkBox) {
-            showPopup(
-                "Remember Me Required",
-                "Please select Remember Me to continue.",
-                "error"
-            );
-            return;
-        }
-
         try{
             const result = await login(email,password);
 
@@ -113,6 +104,8 @@ export default function LogIn() {
                 "Your login details have passed validation successfully.",
                 "success"
             );
+
+            router.push("/dashboard");
         }catch(e){
             showPopup(
                 "Login Failed!",
@@ -130,6 +123,8 @@ export default function LogIn() {
                 "Your login details have passed validation successfully.",
                 "success"
             );
+
+            router.push("/dashboard");
         }catch(e){
             showPopup(
                 "ERROR",
