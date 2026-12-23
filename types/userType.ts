@@ -12,3 +12,9 @@ export interface UserProfileType {
     phone: string;
     createdAt: unknown;
 }
+
+export interface UserDetails{
+    uid: string;
+    fullName: string;
+    email: string;
+}

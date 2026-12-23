@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Lorry from "../../../public/image assets/lorry.jpeg";
 import { Button } from "@base-ui/react";
 import Logo from "../../../public/logo assets/Asset 3@4x.png";
@@ -19,10 +19,12 @@ import {
 } from "@/components/ui/dialog";
 
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { googleSignUp, register } from "@/services/auth.service";
+import { getUserData, googleSignUp, register } from "@/services/auth.service";
 import { UserType } from "@/types/userType";
 import z from "zod";
 import { FirebaseError } from "firebase/app";
+import UserContext from "@/context/UserContext";
+import { Router } from "next/router";
 
 export default function SignUp() {
     const [showPassword, setShowPassword] = useState(false);
@@ -45,6 +47,8 @@ export default function SignUp() {
         description: "",
         type: "error" as "error" | "success",
     });
+
+    const context = useContext(UserContext);
 
     // SHOW POPUP FUNCTION
     function showPopup(
@@ -136,13 +140,24 @@ export default function SignUp() {
         }
 
         try{
-            const userRegister = await register(user);
+            const result = await register(user);
+            const userDetails = getUserData(result.uid);
+            
+            userDetails.then((data) =>{
+                context?.setUser({
+                    uid:result.uid,
+                    fullName:data?.fullName,
+                    email:data?.email
+                })
+            })
+
             showPopup(
                 "Registration Successful",
                 "Your account has been created successfully.",
                 "success"
             );
 
+            router.push("/dashboard");
         }catch(e:unknown){
             if(e instanceof FirebaseError){
                 switch(e.code){
@@ -193,6 +208,15 @@ export default function SignUp() {
     async function handleGoogleSignUp(){
         try{
             const result = await googleSignUp();
+            const userDetails = getUserData(result.uid);
+                        
+            userDetails.then((data) =>{
+                context?.setUser({
+                    uid:result.uid,
+                    fullName:data?.fullName,
+                    email:data?.email
+                })
+            })
 
             showPopup(
                 "Registration Successful",
@@ -200,6 +224,7 @@ export default function SignUp() {
                 "success"
             );
 
+            router.push("/dashboard");
         }catch(error){
             showPopup(
                 "ERROR",

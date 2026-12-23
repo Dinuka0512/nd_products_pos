@@ -10,7 +10,8 @@ import {
 import {
     doc,
     setDoc,
-    serverTimestamp
+    serverTimestamp,
+    getDoc
 } from "firebase/firestore";
 
 import { auth, db } from "../lib/firebase";
@@ -92,4 +93,15 @@ export const loginWithGmail = async () => {
 
 export const logOut = async () => {
     await signOut(auth);
+}
+
+export const getUserData = async (uid:string)=>{
+    const userRef = doc(db, "users", uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+        return null;
+    }
+
+    return userSnap.data();
 }

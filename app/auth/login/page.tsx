@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Lorry from "../../../public/image assets/lorry.jpeg";
 import { Button } from "@base-ui/react";
 import Logo from "../../../public/logo assets/Asset 3@4x.png";
@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { login, loginWithGmail } from "@/services/auth.service";
+import { getUserData, login, loginWithGmail } from "@/services/auth.service";
+import UserContext from "@/context/UserContext";
 
 export default function LogIn() {
     const [showPassword, setShowPassword] = useState(false);
@@ -54,6 +55,8 @@ export default function LogIn() {
         });
     }
 
+    const context = useContext(UserContext);
+
     // PAGE LOAD & SCROLL ANIMATION
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -74,7 +77,6 @@ export default function LogIn() {
 
     // LOGIN VALIDATION
     async function handleLogin() {
-
         if (!email.trim() || !password) {
             showPopup(
                 "All Fields Are Required",
@@ -98,6 +100,15 @@ export default function LogIn() {
 
         try{
             const result = await login(email,password);
+            const userDetails = getUserData(result.uid);
+            
+            userDetails.then((data) =>{
+                context?.setUser({
+                    uid:result.uid,
+                    fullName:data?.fullName,
+                    email:data?.email
+                })
+            })
 
             showPopup(
                 "Validation Successful!",
@@ -118,6 +129,16 @@ export default function LogIn() {
     async function handleGoogleLogin(){
         try{
             const result = await loginWithGmail();
+            const userDetails = getUserData(result.uid);
+            
+            userDetails.then((data) =>{
+                context?.setUser({
+                    uid:result.uid,
+                    fullName:data?.fullName,
+                    email:data?.email
+                })
+            })
+
             showPopup(
                 "Validation Successful!",
                 "Your login details have passed validation successfully.",
